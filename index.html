@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCARAX | Sistema Robótico SCARA Ferroviario</title>
+
+<style>
+:root{
+    --steel-blue:#4f6d8a;
+    --steel-accent:#6f8fa8;
+    --industrial-dark:#1a1f26;
+    --industrial-panel:#232a33;
+    --industrial-border:#3a4654;
+    --industrial-glow:0 0 8px rgba(79,109,138,0.4);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:"Courier New",monospace;
+    background:var(--industrial-dark);
+    color:var(--steel-accent);
+    overflow-x:hidden;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+        linear-gradient(rgba(120,130,140,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(120,130,140,0.06) 1px, transparent 1px);
+    background-size:40px 40px;
+    pointer-events:none;
+}
+
+body::after{
+    content:"ARCHIVO CLASIFICADO";
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%) rotate(-25deg);
+    font-size:6rem;
+    font-weight:bold;
+    color:rgba(120,130,140,0.08);
+    letter-spacing:12px;
+    white-space:nowrap;
+    pointer-events:none;
+    z-index:0;
+}
+
+#intro{
+    position:fixed;
+    inset:0;
+    background:radial-gradient(circle at center,#2a313b 0%,#11161c 80%);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.scan-line{
+    position:absolute;
+    width:100%;
+    height:2px;
+    background:linear-gradient(90deg,transparent,#3aa8ff,transparent);
+    animation:scanMove 4s linear infinite;
+    opacity:0.6;
+}
+
+@keyframes scanMove{
+    0%{top:0}
+    100%{top:100%}
+}
+
+#terminal{
+    width:85%;
+    max-width:1000px;
+    white-space:pre-wrap;
+    font-size:1rem;
+    color:#9fb3c8; text-shadow:none;
+    text-shadow:0 0 10px #4de0c8;
+    min-height:180px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+}
+
+.logo{
+    position:relative;
+    font-size:5rem;
+    font-weight:bold;
+    color:var(--steel-accent);
+    display:none;
+}
+
+/* MITAD SUPERIOR EXACTA */
+.logo::before{
+    content:attr(data-text);
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    clip-path:inset(0 0 50% 0);
+    transform:translateY(0);
+}
+
+/* MITAD INFERIOR EXACTA */
+.logo::after{
+    content:attr(data-text);
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    clip-path:inset(50% 0 0 0);
+    transform:translateY(0);
+}
+
+/* EFECTO CORTE SUAVE (sin vibración) */
+.logo.glitch::before{
+    transform:translateY(-10px);
+    transition:transform 0.25s ease;
+}
+
+.logo.glitch::after{
+    transform:translateY(10px);
+    transition:transform 0.25s ease;
+}
+
+@keyframes logoReveal{
+    from{opacity:0;transform:scale(0.95)}
+    to{opacity:1;transform:scale(1)}
+}
+    to{opacity:1;transform:scale(1)}
+}
+
+#main{display:none;padding:60px 8%}
+
+.hud-panel{
+    background:var(--industrial-panel);
+    border:1px solid var(--industrial-border);
+    padding:30px;
+    margin-bottom:60px;
+    box-shadow:var(--industrial-glow);
+}
+
+h2{margin-bottom:20px;color:#9fb3c8;letter-spacing:2px}
+
+.section-id{
+  color:#6f8fa8;
+  font-size:0.9rem;
+  letter-spacing:3px;
+  margin-bottom:8px;
+  display:block;
+}
+
+.diagram{
+  width:100%;
+  max-width:700px;
+  margin-top:20px;
+  border:1px solid var(--industrial-border);
+  padding:10px;
+}
+p,li{color:#c7d1db;margin-bottom:10px}
+ul{margin-left:20px}
+
+</style>
+</head>
+<body>
+
+<div id="intro">
+    <div class="scan-line"></div>
+    <div id="terminal"></div>
+    <div class="logo" id="logo" data-text="SCARAX">SCARAX</div>
+</div>
+
+<div id="main">
+
+<!-- TÍTULO PRINCIPAL -->
+<div class="hud-panel">
+<h1 style="font-size:2.5rem;margin-bottom:20px;color:#c7d1db;">SCARAX</h1>
+<h2 style="margin-top:0;">Sistema Robótico SCARA Integrado en Plataforma Ferroviaria</h2>
+<p>Plataforma robótica compacta diseñada para automatización ligera, integración logística y desarrollo técnico aplicado. El sistema combina arquitectura SCARA optimizada, electrónica programable y control cinemático avanzado.</p>
+</div>
+
+<!-- PRESENTACIÓN -->
+<div class="hud-panel">
+<h2>PRESENTACIÓN</h2>
+<p>SCARAX es un manipulador robótico de tres ejes principales configurado bajo arquitectura SCARA (RR + eje Z prismático). El sistema ha sido desarrollado con enfoque en precisión, repetibilidad y eficiencia energética para aplicaciones técnicas y logísticas de baja carga.</p>
+<p>Su implementación sobre plataforma ferroviaria permite validar automatización móvil en entornos logísticos reales, manteniendo estructura modular y capacidad de escalabilidad técnica.</p>
+</div>
+
+<!-- INTRODUCCIÓN -->
+<div class="hud-panel">
+<h2>INTRODUCCIÓN TÉCNICA</h2>
+<p>El diseño del SCARAX responde a principios de cinemática planar optimizada, reducción mecánica calibrada y control digital programable. La arquitectura SCARA ofrece alta velocidad en desplazamientos horizontales con bajo consumo energético y estructura mecánica simplificada.</p>
+<p>El sistema integra control por software desarrollado en Python, cálculo de cinemática directa e inversa y gestión precisa de actuadores paso a paso. Esta combinación permite trayectorias interpoladas, repetibilidad estable y operación controlada en entornos experimentales o productivos ligeros.</p>
+</div>
+
+
+<!-- 1. ARQUITECTURA -->
+<div class="hud-panel">
+<span class="section-id">01 · ARQUITECTURA</span>
+<h2>ARQUITECTURA DEL SISTEMA SCARAX</h2>
+<p>SCARAX es un manipulador robótico tipo SCARA compuesto por dos articulaciones rotacionales coplanares (hombro y codo) y un eje prismático vertical (Z). La arquitectura está optimizada para movimientos rápidos en plano horizontal con alta repetibilidad.</p>
+<ul>
+<li>Barrido angular aproximado: 315°</li>
+<li>Área operativa: 1190 cm²</li>
+<li>Configuración cinemática: RR + eje Z prismático</li>
+<li>Reducción total antebrazo: ~7,28:1</li>
+</ul>
+
+<svg class="diagram" viewBox="0 0 500 350">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#2f3a46" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#9fb3c8"/>
+    </marker>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- BASE -->
+  <circle cx="250" cy="180" r="8" fill="#c7d1db"/>
+  <text x="240" y="205" fill="#9fb3c8" font-size="12">BASE</text>
+
+  <!-- ARM 1 -->
+  <line x1="250" y1="180" x2="340" y2="140" stroke="#6f8fa8" stroke-width="4"/>
+  <circle cx="340" cy="140" r="6" fill="#c7d1db"/>
+
+  <!-- ARM 2 -->
+  <line x1="340" y1="140" x2="400" y2="200" stroke="#6f8fa8" stroke-width="4"/>
+  <circle cx="400" cy="200" r="6" fill="#c7d1db"/>
+
+  <!-- END EFFECTOR -->
+  <rect x="395" y="195" width="10" height="10" fill="#9fb3c8"/>
+  <text x="390" y="225" fill="#9fb3c8" font-size="12">EFECTOR</text>
+
+  <!-- DIMENSIONS ARM 1 -->
+  <line x1="250" y1="200" x2="340" y2="160" stroke="#9fb3c8" stroke-dasharray="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="285" y="195" fill="#9fb3c8" font-size="12">L1 ≈ 120 mm</text>
+
+  <!-- DIMENSIONS ARM 2 -->
+  <line x1="340" y1="160" x2="400" y2="220" stroke="#9fb3c8" stroke-dasharray="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="360" y="230" fill="#9fb3c8" font-size="12">L2 ≈ 120 mm</text>
+
+  <!-- TOTAL REACH -->
+  <line x1="250" y1="260" x2="400" y2="260" stroke="#9fb3c8" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="290" y="275" fill="#9fb3c8" font-size="12">ALCANCE ≈ 240 mm</text>
+
+  <!-- Z AXIS -->
+  <line x1="250" y1="180" x2="250" y2="100" stroke="#9fb3c8" stroke-dasharray="4"/>
+  <line x1="260" y1="180" x2="260" y2="100" stroke="#9fb3c8" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="265" y="140" fill="#9fb3c8" font-size="12">Z ≈ 90 mm</text>
+
+  <!-- WORK AREA -->
+  <circle cx="250" cy="180" r="140" stroke="#3a4654" fill="none" stroke-dasharray="5"/>
+  <text x="330" y="50" fill="#6f8fa8" font-size="12">ÁREA DE TRABAJO</text>
+
+  <!-- AXES -->
+  <line x1="50" y1="300" x2="150" y2="300" stroke="#9fb3c8"/>
+  <line x1="50" y1="300" x2="50" y2="200" stroke="#9fb3c8"/>
+  <text x="155" y="305" fill="#9fb3c8" font-size="12">X</text>
+  <text x="40" y="195" fill="#9fb3c8" font-size="12">Y</text>
+</svg>
+
+
+</div>
+
+<!-- 2. MECÁNICA -->
+<div class="hud-panel">
+<span class="section-id">02 · MECÁNICA</span>
+<h2>DISEÑO MECÁNICO Y ESTRUCTURAL</h2>
+<p>La estructura incorpora refuerzos triangulados y distribución optimizada de cargas para minimizar vibraciones y torsiones durante aceleraciones. El eje Z utiliza varilla roscada de 2 mm por revolución con guiado mediante rodamientos lineales LM8UU / LM8LUU.</p>
+<ul>
+<li>Altura total: 270 mm</li>
+<li>Longitud de brazo: 24 cm</li>
+<li>Peso total: 2120 g</li>
+<li>Carga útil máxima: ~150 g</li>
+<li>Velocidad horizontal: 22 mm/s</li>
+<li>Velocidad vertical: 25 mm/s</li>
+</ul>
+</div>
+
+<div class="hud-panel">
+<span class="section-id">02.1 · BOM</span>
+<h2>LISTA DE MATERIALES (BOM)</h2>
+<ul>
+<li>3 × Motores NEMA17 alto par</li>
+<li>2 × Servos MG90 / MG92R</li>
+<li>Correas y poleas GT2 (16, 62, 72 dientes)</li>
+<li>Rodamientos LM8UU / LM8LUU / 623ZZ / 608ZZ / 6002RS</li>
+<li>Varilla roscada eje Z + tuerca</li>
+<li>Barras acero inoxidable Ø8 mm</li>
+<li>Tornillería M3 (80–100 unidades)</li>
+</ul>
+</div>
+
+<!-- 3. ELECTRÓNICA -->
+<div class="hud-panel">
+<span class="section-id">03 · ELECTRÓNICA</span>
+<h2>ELECTRÓNICA DE POTENCIA Y CONTROL</h2>
+<p>El sistema utiliza placa DEVIA basada en ARM Cortex M0 compatible con Arduino. Controla tres motores paso a paso mediante drivers A4988 y dos servos para sistema de pinza.</p>
+<ul>
+<li>Alimentación: 12V DC</li>
+<li>Drivers con disipadores térmicos</li>
+<li>Conectividad USB y expansión WiFi</li>
+<li>Configuración de corriente ajustable</li>
+</ul>
+</div>
+
+<!-- 4. CONTROL -->
+<div class="hud-panel">
+<span class="section-id">04 · CONTROL</span>
+<h2>INGENIERÍA DE CONTROL Y SOFTWARE</h2>
+<p>El software está desarrollado en Python e implementa cinemática directa e inversa para cálculo de coordenadas X‑Y‑Z en tiempo real. Soporta interpolación lineal y circular de trayectorias.</p>
+<ul>
+<li>Trayectorias hasta 20.000 puntos</li>
+<li>Interpolación progresiva de aceleración</li>
+<li>Comunicación serial bidireccional</li>
+<li>Integración opcional con OpenCV y Blockly</li>
+</ul>
+</div>
+
+<!-- 5. RENDIMIENTO -->
+<div class="hud-panel">
+<span class="section-id">05 · RENDIMIENTO</span>
+<h2>ANÁLISIS DE RENDIMIENTO</h2>
+<p>La reducción mecánica optimiza el torque disponible en ejes principales, mejorando precisión angular y estabilidad dinámica. La repetibilidad se encuentra entre 0,2 y 0,4 mm en condiciones nominales.</p>
+<ul>
+<li>Optimización de torque para carga liviana</li>
+<li>Reducción de backlash mediante tensión calibrada</li>
+<li>Eficiencia energética estable en operación continua</li>
+</ul>
+</div>
+
+<!-- 6. SEGURIDAD -->
+<div class="hud-panel">
+<span class="section-id">06 · SEGURIDAD</span>
+<h2>SEGURIDAD OPERATIVA</h2>
+<ul>
+<li>Límites programados por software</li>
+<li>Protección contra sobrecorriente en drivers</li>
+<li>Desconexión ante pérdida de comunicación</li>
+<li>Posibilidad de botón de parada de emergencia (E‑STOP)</li>
+</ul>
+</div>
+
+<!-- 7. MANTENIMIENTO -->
+<div class="hud-panel">
+<span class="section-id">07 · MANTENIMIENTO</span>
+<h2>MANTENIMIENTO PREVENTIVO</h2>
+<ul>
+<li>Revisión mecánica cada 100 horas</li>
+<li>Verificación de tensión de correas</li>
+<li>Lubricación ligera de varilla roscada</li>
+<li>Chequeo térmico de drivers</li>
+</ul>
+</div>
+
+<!-- 8. INTEGRACIÓN FERROVIARIA -->
+<div class="hud-panel">
+<span class="section-id">08 · INTEGRACIÓN FERROVIARIA</span>
+<h2>INTEGRACIÓN SOBRE VAGÓN FERROVIARIO</h2>
+<p>SCARAX se encuentra instalado sobre vagón de carga adaptado, con base estructural anclada al chasis y sistema de amortiguación para vibraciones ferroviarias. Esta configuración permite automatización ligera en nodos logísticos nacionales.</p>
+<ul>
+<li>Clasificación automatizada de paquetes livianos</li>
+<li>Asistencia en carga y descarga técnica</li>
+<li>Operación en estaciones y centros logísticos</li>
+<li>Plataforma móvil de automatización ferroviaria</li>
+</ul>
+</div>
+
+</div>
+
+<script>
+(function(){
+
+    const lines = [
+        "INICIALIZANDO SISTEMA SCARAX...",
+        "CARGANDO MODULOS DE CONTROL...",
+        "VERIFICANDO ACTUADORES...",
+        "CALIBRANDO EJES...",
+        "SISTEMA LISTO"
+    ];
+
+    const terminal = document.getElementById("terminal");
+    const logo = document.getElementById("logo");
+    const intro = document.getElementById("intro");
+    const main = document.getElementById("main");
+
+    let lineIndex = 0;
+    let charIndex = 0;
+
+    function typeLine(){
+        if(lineIndex >= lines.length){
+            showLogo();
+            return;
+        }
+
+        if(charIndex < lines[lineIndex].length){
+            terminal.textContent += lines[lineIndex].charAt(charIndex);
+            charIndex++;
+            setTimeout(typeLine, 20);
+        } else {
+            terminal.textContent += "\n";
+            lineIndex++;
+            charIndex = 0;
+            setTimeout(typeLine, 200);
+        }
+    }
+
+    function showLogo(){
+        setTimeout(function(){
+            terminal.style.opacity = "0";
+            setTimeout(function(){
+                terminal.style.display = "none";
+                logo.style.display = "block";
+
+                // Espera 2 segundos estable
+                setTimeout(function(){
+                    logo.classList.add("glitch");
+
+                    // Se abre y vuelve a cerrarse (efecto único)
+                    setTimeout(function(){
+                        logo.classList.remove("glitch");
+                    },400);
+
+                },2000);
+
+                setTimeout(function(){
+                    intro.style.transition = "opacity 1s ease";
+                    intro.style.opacity = "0";
+                    setTimeout(function(){
+                        intro.remove();
+                        main.style.display = "block";
+                    },1000);
+                },3000);
+
+            },500);
+        },500);
+    }
+
+    document.addEventListener("DOMContentLoaded", function(){
+        setTimeout(typeLine, 500);
+    });
+
+})();
+</script>
+
+</body>
+</html>
